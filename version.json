@@ -1,0 +1,6 @@
+{
+  "app": "exam-prep-widget",
+  "version": "1.0.0",
+  "released": "2026-12-04",
+  "notes": "첫 로컬 완성본: PDF/텍스트 자료 → 카드·빈칸, A4 PDF, 내 기기 동기화(시뮬레이션), PWA."
+}

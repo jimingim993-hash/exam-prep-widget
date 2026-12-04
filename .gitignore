@@ -1,0 +1,8 @@
+# 검수용 산출물 — 앱 구동에는 필요하지 않아 공개 저장소에는 올리지 않습니다.
+tools/
+screenshots/
+
+# OS/편집기 잡파일
+.DS_Store
+Thumbs.db
+*.swp

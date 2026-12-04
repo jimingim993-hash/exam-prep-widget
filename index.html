@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="only light" />
+<meta name="theme-color" content="#2f6b57" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="시험 정리" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="app-version" content="1.0.0" />
+<meta name="description" content="내가 올린 자료만으로 만드는 시험 정리 카드 · 빈칸 인출 노트. 모든 데이터는 내 기기 브라우저에만 저장됩니다." />
+<title>시험 정리 노트 · 내 기기에만 저장</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-app-version="1.0.0">
+
+<a class="sr-only" href="#mainArea">본문으로 건너뛰기</a>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1>시험 정리 노트</h1>
+        <p>내가 올린 자료만으로 만드는 요약 카드 · 빈칸 인출</p>
+      </div>
+    </div>
+
+    <div class="topbar-mid">
+      <button class="badge-local" id="btnStorageInfo" title="저장 위치와 개인정보 보호 방식 보기">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="txt-full">내 기기에만 저장됨 · 서버 전송 0%</span>
+        <span class="txt-short">내 기기만 · 전송 0%</span>
+      </button>
+      <button class="chip chip-dday" id="ddayChip" title="시험일을 정하면 D-day가 계산됩니다">D-day 설정</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn ghost" id="btnSync" title="내 기기끼리만 동기화" aria-label="동기화">🔗<span class="lbl"> 동기화</span></button>
+      <button class="btn ghost" id="btnBackup" title="JSON 백업 / 복원" aria-label="백업">🗂️<span class="lbl"> 백업</span></button>
+      <button class="btn ghost" id="btnPrint" title="A4 PDF로 저장 · 인쇄" aria-label="PDF">🖨️<span class="lbl"> PDF</span></button>
+      <button class="btn primary" id="btnAddMaterial">＋ 자료 추가</button>
+    </div>
+  </header>
+
+  <div class="privacy-strip" aria-hidden="true">
+    <span class="dot" style="width:7px;height:7px;border-radius:50%;background:#3f8f6f;display:inline-block"></span>
+    내 기기에만 저장됨 · 서버 전송 0% · 계정 없음
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="과목 목록">
+      <div class="side-head">
+        <h2>과목</h2>
+        <button class="icon-btn" id="btnAddSubject" title="과목 추가" aria-label="과목 추가">＋</button>
+      </div>
+      <ul class="subject-list" id="subjectList"></ul>
+      <div class="side-foot" id="sideFoot">
+        <b>서버 전송 0%</b><br />
+        자료·카드·회독 기록은 이 브라우저의 <code>localStorage</code>에만 저장됩니다.
+        <button class="btn linklike sm" id="btnStorageInfo2">저장 위치 보기</button>
+      </div>
+    </aside>
+
+    <main class="main" id="mainArea" tabindex="-1">
+      <div id="heroHost"></div>
+      <div id="toolbarHost"></div>
+      <div id="unitsHost"></div>
+      <p class="tiny muted" style="text-align:center;margin:18px 0 0">
+        자료·카드·회독 기록은 이 브라우저에만 남습니다 · <button class="btn linklike sm" data-act="info-open">저장 위치</button> · v<span id="footVersion">1.0.0</span>
+      </p>
+    </main>
+  </div>
+</div>
+
+<!-- ============ 모바일 하단 내비 ============ -->
+<nav class="mobile-nav" id="mobileNav" aria-label="주요 메뉴">
+  <button data-nav="subjects" aria-pressed="false"><span class="mn-ico">🗂️</span>과목</button>
+  <button data-nav="card" aria-pressed="true"><span class="mn-ico">📄</span>요약 카드</button>
+  <button data-nav="blank" aria-pressed="false"><span class="mn-ico">✏️</span>빈칸 인출</button>
+  <button data-nav="add"><span class="mn-ico">＋</span>자료 추가</button>
+  <button data-nav="more"><span class="mn-ico">⋯</span>더보기</button>
+</nav>
+
+<!-- ============ 자료 추가 모달 ============ -->
+<div class="modal" id="modalMaterial" aria-hidden="true">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="matTitle">
+    <header class="modal-head">
+      <div>
+        <h2 id="matTitle">자료 추가</h2>
+        <div class="sub">PDF · TXT · MD 파일을 올리거나, 정리본을 붙여넣으세요. AI가 지어내지 않고 <b>원문 그대로</b>만 카드가 됩니다.</div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+
+    <div class="modal-body mat-body">
+      <div class="mat-input">
+        <div class="tabs" role="tablist" aria-label="자료 입력 방식">
+          <button class="tab active" data-tab="file" role="tab" aria-selected="true">📄 PDF · 텍스트 파일</button>
+          <button class="tab" data-tab="paste" role="tab" aria-selected="false">✍️ 정리본 붙여넣기</button>
+        </div>
+
+        <section class="tab-pane" data-pane="file">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="PDF 또는 텍스트 파일 올리기">
+            <input type="file" id="fileInput" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain" multiple hidden />
+            <div class="dz-icon" aria-hidden="true">📥</div>
+            <p class="dz-title">PDF · TXT · MD 파일을 여기로 끌어다 놓으세요</p>
+            <p class="dz-sub">또는 <button class="btn linklike" id="btnPickFile" type="button">파일 선택</button> · 파일은 서버로 보내지 않고 이 브라우저 안에서만 읽습니다</p>
+          </div>
+          <ul class="file-list" id="fileList" aria-live="polite"></ul>
+          <div class="extract-wrap" id="extractWrap" hidden>
+            <div class="extract-head">
+              <h3>추출된 원문 <span class="muted tiny">— 필요 없는 줄은 지우거나 고칠 수 있어요</span></h3>
+              <span class="extract-stat" id="extractStat"></span>
+            </div>
+            <textarea id="pdfText" class="text-area mono" spellcheck="false" placeholder="PDF에서 뽑은 텍스트가 여기에 나타냅니다." aria-label="추출된 원문"></textarea>
+            <p class="hint">머리말·쪽번호는 자동으로 걸러 냅니다. 줄바꿈이 어색한 곳은 그대로 두어도 카드로 묶을 때 정리됩니다.</p>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="paste" hidden>
+          <div class="paste-tools">
+            <button class="btn soft sm" id="btnCopyPrompt" type="button">📋 피클에게 시킬 프롬프트 복사</button>
+            <button class="btn linklike sm" id="btnToggleGuide" type="button" aria-expanded="false">형식 안내 보기</button>
+          </div>
+          <div class="guide" id="guide" hidden>
+            <b>이렇게 주면 카드가 가장 잘 나와요</b>
+            <ol>
+              <li><code># 단원명</code> — 큰 제목 (없어도 자동으로 나눕니다)</li>
+              <li><code>- 개념: 설명 [핵심어]</code> — 콜론 앞은 용어, 대괄호 안은 빈칸으로 가려집니다</li>
+              <li><code>- 설명 문장</code> — 줄글도 문장 단위로 나뉘고, 가장 핵심인 단어 하나를 가립니다</li>
+              <li>표를 복사해 붙여넣어도 줄 단위로 인식합니다</li>
+            </ol>
+          </div>
+          <textarea id="pasteText" class="text-area" spellcheck="false"
+            aria-label="정리본 붙여넣기"
+            placeholder="# 1단원 총정리&#10;- 애착: 생존을 위한 본능적 유대 [볼비]&#10;- 낯가림: 생후 6~8개월에 나타나는 불안&#10;..."></textarea>
+        </section>
+      </div>
+
+      <aside class="mat-preview" aria-label="파싱 미리보기">
+        <h3>파싱 미리보기 <span class="tiny muted" id="ppState">대기</span></h3>
+        <div class="pp-body" id="parsePreview">
+          <p class="pp-empty">자료를 올리거나 붙여넣으면<br />단원 · 항목 · 빈칸 개수를 미리 보여 드려요.</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="modal-foot">
+      <div class="foot-field">
+        <label for="newSubjectName">과목명</label>
+        <input id="newSubjectName" type="text" placeholder="예: 심리학 개론" autocomplete="off" />
+      </div>
+      <div class="foot-field">
+        <label for="targetSubject">넣을 곳</label>
+        <select id="targetSubject">
+          <option value="__new">＋ 새 과목으로</option>
+        </select>
+      </div>
+      <div class="foot-actions">
+        <button class="btn ghost" id="btnEmptySubject" type="button">빈 과목만 만들기</button>
+        <button class="btn primary" id="btnMakeCards" type="button" disabled>카드 만들기</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ PDF 내보내기 모달 ============ -->
+<div class="modal" id="modalPrint" aria-hidden="true">
+  <div class="modal-card xwide" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+    <header class="modal-head">
+      <div>
+        <h2 id="printTitle">PDF로 저장 · 인쇄</h2>
+        <div class="sub">A4 한 장에 맞춰 자동으로 나눠 담습니다. 휴대폰에서는 <b>PDF 파일 저장</b>이 가장 확실해요.</div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+
+    <div class="modal-body print-body">
+      <aside class="print-opts">
+        <fieldset>
+          <legend>출력 모드</legend>
+          <label class="radio-card">
+            <input type="radio" name="pmode" value="card" checked />
+            <span><b>요약 카드형</b><small>핵심어에 밑줄, 읽기용</small></span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="pmode" value="blank" />
+            <span><b>빈칸 시험지형</b><small>핵심어를 빈칸으로 가림</small></span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="pmode" value="answer" />
+            <span><b>정답 포함 해설형</b><small>카드 + 정답 목록</small></span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>범위</legend>
+          <label class="check"><input type="radio" name="pscope" value="current" checked /> 현재 과목</label>
+          <label class="check"><input type="radio" name="pscope" value="all" /> 전체 과목</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>옵션</legend>
+          <label class="check"><input type="checkbox" id="optStar" /> ⭐ 헷갈림 항목만</label>
+          <label class="check"><input type="checkbox" id="optMemo" /> 메모 포함</label>
+          <label class="check"><input type="checkbox" id="optRounds" /> 회독 표시 포함</label>
+        </fieldset>
+
+        <div class="print-tip">
+          <b>PDF 파일 저장</b>은 화면을 그대로 pdf로 만들어 한글이 깨지지 않습니다.
+          PC에서 인쇄 대화상자를 쓰려면 <b>인쇄</b>를 누르고 대상에서 “PDF로 저장”을 고르세요.
+        </div>
+      </aside>
+
+      <div class="paper-scroll" id="paperScroll">
+        <div id="paperHost"></div>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <span class="tiny muted" id="printPageInfo">—</span>
+      <div class="foot-actions">
+        <button class="btn ghost" data-close type="button">닫기</button>
+        <button class="btn ghost" id="btnDoPrint" type="button">🖨️ 인쇄</button>
+        <button class="btn primary" id="btnDownloadPdf" type="button">⬇️ PDF 파일 저장</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ PDF 생성 진행 모달 ============ -->
+<div class="modal" id="modalPdfBusy" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pdfBusyTitle" style="width:min(400px,100%)">
+    <header class="modal-head"><h2 id="pdfBusyTitle">PDF 만드는 중…</h2></header>
+    <div class="modal-body stack">
+      <div class="progress-bar"><i id="pdfBusyBar" style="width:8%;"></i></div>
+      <p class="tiny muted" id="pdfBusyMsg">페이지를 그리고 있어요. 잠시만 기다려 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 백업 모달 ============ -->
+<div class="modal" id="modalBackup" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <header class="modal-head">
+      <div>
+        <h2 id="backupTitle">백업 · 복원</h2>
+        <div class="sub">기기를 옮길 때 쓰는 개인 파일이에요. 남에게 보내지 마세요.</div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body stack">
+      <div class="panel" style="padding:14px;display:grid;gap:9px">
+        <b>내보내기</b>
+        <p class="tiny muted" style="margin:0">지금 화면의 모든 과목·카드·회독 기록을 JSON 파일 하나로 저장합니다.</p>
+        <div class="row">
+          <button class="btn primary sm" id="btnExportJson" type="button">⬇️ JSON 백업 파일 저장</button>
+          <span class="tiny muted" id="backupInfo"></span>
+        </div>
+      </div>
+      <div class="panel" style="padding:14px;display:grid;gap:9px">
+        <b>가져오기</b>
+        <p class="tiny muted" style="margin:0">백업 파일을 고르면 지금 내용을 확인 후 바꿉니다. 가져오기 직전 상태는 기기에 한 번 더 보관해요.</p>
+        <div class="row">
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+          <button class="btn ghost sm" id="btnImportJson" type="button">📂 JSON 백업 가져오기</button>
+          <button class="btn ghost sm" id="btnUndoImport" type="button" hidden>↩︎ 가져오기 되돌리기 <span id="undoTime"></span></button>
+        </div>
+      </div>
+      <div class="panel" style="padding:14px;display:grid;gap:6px">
+        <b>저장 위치</b>
+        <dl class="kv">
+          <dt>저장 키</dt><dd id="kvKey" class="tiny" style="font-family:var(--mono)"></dd>
+          <dt>데이터 크기</dt><dd id="kvSize">—</dd>
+          <dt>내 기기 동기화</dt><dd id="kvSync">연결 안 됨</dd>
+        </dl>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <div class="foot-actions"><button class="btn ghost" data-close type="button">닫기</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 동기화 모달 ============ -->
+<div class="modal" id="modalSync" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <header class="modal-head">
+      <div>
+        <h2 id="syncTitle">내 기기끼리만 동기화</h2>
+        <div class="sub">내 PC ↔ 내 폰. 같은 코드를 넣은 기기끼리만 데이터가 오갑니다.</div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body stack">
+      <div class="row"><span class="sync-state"><span class="sync-dot" id="syncDot"></span><span id="syncStateText">연결 안 됨 · 이 기기에만 저장 중</span></span></div>
+
+      <div id="syncOffBox" class="stack">
+        <div class="panel" style="padding:14px;display:grid;gap:9px">
+          <b>1. 이 기기에서 코드 만들기</b>
+          <p class="tiny muted" style="margin:0">충분히 긴 무작위 코드를 만들어요. 코드를 아는 사람만 같은 데이터에 닿을 수 있습니다.</p>
+          <button class="btn primary sm" id="btnGenCode" type="button">🔑 내 동기화 코드 만들기</button>
+        </div>
+        <div class="panel" style="padding:14px;display:grid;gap:9px">
+          <b>2. 다른 기기 코드 입력</b>
+          <p class="tiny muted" style="margin:0">이미 코드가 있는 기기(예: PC)에서 코드를 복사해 여기에 붙여넣으면 이 기기가 그 코드에 연결됩니다.</p>
+          <div class="row">
+            <input id="syncJoinInput" class="foot-field" style="height:38px;padding:0 10px;border:1px solid var(--line);border-radius:9px;min-width:200px;font-family:var(--mono);font-size:12.5px" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" />
+            <button class="btn ghost sm" id="btnJoinCode" type="button">연결</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="syncOnBox" class="stack" hidden>
+        <div class="panel" style="padding:14px;display:grid;gap:9px">
+          <b>내 동기화 코드</b>
+          <div class="code-box"><span class="code-val" id="syncCodeVal">—</span><button class="btn ghost sm" id="btnCopyCode" type="button">복사</button></div>
+          <p class="tiny muted" style="margin:0">이 코드를 다른 기기의 ‘동기화’ 화면에 붙여넣으면, 그 기기와만 데이터가 오갑니다. 코드는 비밀번호처럼 다뤄 주세요.</p>
+        </div>
+        <div class="panel" style="padding:14px;display:grid;gap:9px">
+          <b>지금 동기화</b>
+          <div class="row">
+            <button class="btn primary sm" id="btnSyncNow" type="button">🔄 지금 맞추기</button>
+            <button class="btn ghost sm" id="btnSyncPush" type="button">⬆️ 이 기기 → 보내기</button>
+            <button class="btn ghost sm" id="btnSyncPull" type="button">⬇️ 이 기기로 받기</button>
+          </div>
+          <label class="check tiny" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="chkAutoSync" /> 화면으로 돌아올 때 자동으로 맞추기</label>
+          <div class="tiny muted" id="syncDetail">마지막 동기화: —</div>
+        </div>
+        <div class="panel" style="padding:14px;display:grid;gap:7px">
+          <b>연결 해제</b>
+          <p class="tiny muted" style="margin:0">코드 연결만 끊습니다. 카드와 기록은 이 기기에 그대로 남아요.</p>
+          <div><button class="btn danger sm" id="btnSyncDisconnect" type="button">연결 해제</button></div>
+        </div>
+      </div>
+
+      <div class="print-tip" id="syncServerNote">
+        <b>지금은 로컬 시뮬레이션 모드예요.</b> 이 시안은 서버를 쓰지 않는 완전 로컬 버전이라, 동기화는 같은 브라우저 안의 ‘다른 기기 저장소’로 동작을 검증합니다.
+        실제 기기 간 동기화는 승인된 안전한 원격 저장소가 연결될 때 같은 화면 그대로 켜집니다(코드 단위 격리 · 암호화 구조는 미리 들어가 있어요).
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <span class="tiny muted">서버 전송 0% · 코드 단위로만 격리</span>
+      <div class="foot-actions"><button class="btn ghost" data-close type="button">닫기</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 저장 위치 / 정보 모달 ============ -->
+<div class="modal" id="modalInfo" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <header class="modal-head">
+      <div><h2 id="infoTitle">내 정보는 어디에 있나요?</h2><div class="sub">서버도, 계정도, 공유 링크도 없습니다.</div></div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body stack">
+      <div class="panel" style="padding:14px">
+        <dl class="kv">
+          <dt>저장 위치</dt><dd>이 브라우저의 localStorage</dd>
+          <dt>저장 키</dt><dd style="font-family:var(--mono);font-size:11.5px" id="infoKey">exam_prep_widget_v1_state</dd>
+          <dt>데이터 크기</dt><dd id="infoSize">—</dd>
+          <dt>서버 전송</dt><dd>없음 (0%)</dd>
+          <dt>앱 버전</dt><dd id="infoVersion">—</dd>
+        </dl>
+      </div>
+      <div class="panel" style="padding:14px;display:grid;gap:8px">
+        <b>내 자료 지우기</b>
+        <p class="tiny muted" style="margin:0">이 브라우저에 저장된 카드·회독 기록을 모두 지웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.</p>
+        <div class="row">
+          <button class="btn danger sm" id="btnWipeAll" type="button">모두 지우기</button>
+          <button class="btn ghost sm" id="btnClearExample" type="button">예시만 지우기</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:14px;display:grid;gap:6px">
+        <b>업데이트</b>
+        <p class="tiny muted" style="margin:0">앱은 열 때마다·화면으로 돌아올 때 새 버전을 확인합니다. 새 버전이 있으면 위에 안내가 뜨고, 새로고침하면 반영됩니다.</p>
+        <div class="row"><button class="btn ghost sm" id="btnCheckUpdate" type="button">지금 업데이트 확인</button><span class="tiny muted" id="updateState">—</span></div>
+      </div>
+    </div>
+    <footer class="modal-foot"><div class="foot-actions"><button class="btn ghost" data-close type="button">닫기</button></div></footer>
+  </div>
+</div>
+
+<!-- ============ 항목 편집 모달 ============ -->
+<div class="modal" id="modalItem" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
+    <header class="modal-head">
+      <div><h2 id="itemTitle">카드 편집</h2><div class="sub">원문에 있는 말만 넣어 주세요. 빈칸은 여기 적은 핵심어로 가려집니다.</div></div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body stack">
+      <div class="foot-field"><label for="editTerm">용어 · 제목 (없어도 됨)</label><input id="editTerm" type="text" autocomplete="off" /></div>
+      <div class="foot-field"><label for="editBody">설명</label><textarea id="editBody" class="text-area" style="min-height:110px"></textarea></div>
+      <div class="foot-field"><label for="editKws">빈칸으로 가릴 핵심어 (쉼표로 구분)</label><input id="editKws" type="text" autocomplete="off" placeholder="예: 본능적 유대, 볼비" /></div>
+      <p class="tiny muted" id="editKwsHint">핵심어는 설명 안에 그대로 들어 있는 말이어야 가려집니다.</p>
+      <label class="check tiny" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="editStar" /> ⭐ 헷갈림으로 표시</label>
+      <div class="foot-field"><label for="editMemo">메모 (선택)</label><input id="editMemo" type="text" autocomplete="off" placeholder="예: 교수님이 강조한 부분" /></div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn danger sm" id="btnDeleteItem" type="button">카드 삭제</button>
+      <div class="foot-actions">
+        <button class="btn ghost" data-close type="button">취소</button>
+        <button class="btn primary" id="btnSaveItem" type="button">저장</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ D-day 모달 ============ -->
+<div class="modal" id="modalDday" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ddayTitle" style="width:min(420px,100%)">
+    <header class="modal-head">
+      <div><h2 id="ddayTitle">시험일 정하기</h2><div class="sub">D-day는 이 기기에만 저장됩니다.</div></div>
+      <div class="grow"></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body stack">
+      <div class="foot-field"><label for="examDateInput">시험일</label><input type="date" id="examDateInput" /></div>
+      <p class="tiny muted" style="margin:0">과목별로 다른 날짜가 필요하면 말씀해 주세요. 지금은 전체 공통 D-day 하나로 계산합니다.</p>
+    </div>
+    <footer class="modal-foot">
+      <div class="foot-actions">
+        <button class="btn ghost" id="btnClearDday" type="button">지우기</button>
+        <button class="btn primary" id="btnSaveDday" type="button">저장</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 확인 모달 ============ -->
+<div class="modal" id="modalConfirm" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="width:min(430px,100%)">
+    <header class="modal-head"><h2 id="confirmTitle">확인</h2></header>
+    <div class="modal-body"><p id="confirmMsg" style="margin:0;font-size:14px;line-height:1.65"></p></div>
+    <footer class="modal-foot">
+      <div class="foot-actions">
+        <button class="btn ghost" id="btnConfirmNo" type="button">취소</button>
+        <button class="btn primary" id="btnConfirmYes" type="button">확인</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 모바일 시트 ============ -->
+<div class="modal sheet" id="modalSheet" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="modal-head"><h2 id="sheetTitle">과목</h2><div class="grow"></div><button class="icon-btn" data-close aria-label="닫기">✕</button></header>
+    <div class="modal-body stack" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- ============ 업데이트 배너 / 토스트 ============ -->
+<div class="update-banner" id="updateBanner" role="status">
+  <span>새 버전 <b id="updateVersion">—</b>이 있어요.</span>
+  <button class="btn" id="btnReloadApp" type="button">지금 새로고침</button>
+  <button class="icon-btn" id="btnDismissUpdate" aria-label="나중에" style="color:#dbe8de">✕</button>
+</div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<div id="printRoot" aria-hidden="true"></div>
+
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/lib/html2canvas.min.js"></script>
+<script src="vendor/lib/jspdf.umd.min.js"></script>
+<script src="js/store.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/pdf-extract.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/print.js"></script>
+<script src="js/update.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
