@@ -1191,7 +1191,7 @@ window.EPW = window.EPW || {};
     $('#sheetTitle').textContent = '더보기';
     $('#sheetBody').innerHTML =
       '<button class="btn ghost" data-act="print-open" style="justify-content:flex-start">🖨️ PDF로 저장 · 인쇄</button>' +
-      '<button class="btn ghost" data-act="backup-open" style="justify-content:flex-start">🗂️ JSON 백업 · 복원</button>' +
+      '<button class="btn ghost" data-act="backup-open" style="justify-content:flex-start">🗂️ 백업 · 복원 (.json · .txt)</button>' +
       '<button class="btn ghost" data-act="sync-open" style="justify-content:flex-start">🔗 내 기기 동기화</button>' +
       '<button class="btn ghost" data-act="dday-open" style="justify-content:flex-start">📅 시험일 · D-day</button>' +
       '<button class="btn ghost" data-act="info-open" style="justify-content:flex-start">🔒 저장 위치 · 정보</button>';

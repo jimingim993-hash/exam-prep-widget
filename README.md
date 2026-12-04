@@ -92,10 +92,10 @@ work/exam-prep-widget/
 
 ## 6. 자동 업데이트 (웹 · PWA · 향후 Electron)
 
-- 버전은 `index.html` 의 `<body data-app-version="1.0.0">`, `version.json`, `sw.js` 세 곳에 있습니다.
+- 버전은 `index.html` 의 `<body data-app-version="1.0.1">`, `version.json`, `sw.js` 세 곳에 있습니다.
 - 앱은 열 때 · 화면으로 돌아올 때 · 30분마다 `version.json` 을 `no-store` 로 확인하고,
   버전이 다르면 상단에 **“새 버전이 있어요 → 지금 새로고침”** 배너를 띄웁니다.
-- 서비스 워커는 버전별 캐시(`exam-prep-widget-v1.0.0`)를 쓰고, 새 워커가 설치되면
+- 서비스 워커는 버전별 캐시(`exam-prep-widget-v1.0.1`)를 쓰고, 새 워커가 설치되면
   이전 캐시를 지웁니다. 첫 설치 때는 새로고침하지 않습니다(입력 보호).
 - Electron 런처에서는 `window.ExamPrep`(`version`, `getState`, `setState`, `checkUpdate`, `reload`)과
   같은 `version.json` 경로를 그대로 쓸 수 있게 만들어 두었습니다.
@@ -124,7 +124,7 @@ python3 tools/make_test_pdf.py /workspace/downloads/exam-practice-lecture.pdf
 최근 결과: **61/61 PASS** (데스크톱 1280×800 · 모바일 390×844 · 태블릿 820 · `file://`)
 
 - PDF 추출: 3쪽 한글 PDF에서 `볼비`, `낯가림`, `저항 애착`, 표 행까지 원문 그대로 추출
-- 빈칸 채점(정답/오답/정답 보기), 회독 진도, 헷갈림 필터, JSON 백업·복원·되돌리기
+- 빈칸 채점(정답/오답/정답 보기), 회독 진도, 헷갈림 필터, JSON/텍스트(.txt) 백업·복원·되돌리기
 - 요약/빈칸/해설 3모드 미리보기 → 실제 `.pdf` 다운로드(PC·모바일)
 - 버전 배너(`version.json` 1.0.1 로 올렸을 때), 서비스 워커, 오프라인 재접속
 - 콘솔 오류 0, 외부 도메인 요청 0

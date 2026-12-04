@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="시험 정리" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="app-version" content="1.0.0" />
+<meta name="app-version" content="1.0.1" />
 <meta name="description" content="내가 올린 자료만으로 만드는 시험 정리 카드 · 빈칸 인출 노트. 모든 데이터는 내 기기 브라우저에만 저장됩니다." />
 <title>시험 정리 노트 · 내 기기에만 저장</title>
 <link rel="manifest" href="manifest.json" />
@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-app-version="1.0.0">
+<body data-app-version="1.0.1">
 
 <a class="sr-only" href="#mainArea">본문으로 건너뛰기</a>
 
@@ -42,7 +42,7 @@
 
     <div class="topbar-actions">
       <button class="btn ghost" id="btnSync" title="내 기기끼리만 동기화" aria-label="동기화">🔗<span class="lbl"> 동기화</span></button>
-      <button class="btn ghost" id="btnBackup" title="JSON 백업 / 복원" aria-label="백업">🗂️<span class="lbl"> 백업</span></button>
+      <button class="btn ghost" id="btnBackup" title="백업 / 복원 (.json · .txt)" aria-label="백업">🗂️<span class="lbl"> 백업</span></button>
       <button class="btn ghost" id="btnPrint" title="A4 PDF로 저장 · 인쇄" aria-label="PDF">🖨️<span class="lbl"> PDF</span></button>
       <button class="btn primary" id="btnAddMaterial">＋ 자료 추가</button>
     </div>
@@ -72,7 +72,7 @@
       <div id="toolbarHost"></div>
       <div id="unitsHost"></div>
       <p class="tiny muted" style="text-align:center;margin:18px 0 0">
-        자료·카드·회독 기록은 이 브라우저에만 남습니다 · <button class="btn linklike sm" data-act="info-open">저장 위치</button> · v<span id="footVersion">1.0.0</span>
+        자료·카드·회독 기록은 이 브라우저에만 남습니다 · <button class="btn linklike sm" data-act="info-open">저장 위치</button> · v<span id="footVersion">1.0.1</span>
       </p>
     </main>
   </div>
@@ -271,8 +271,8 @@
         <b>가져오기</b>
         <p class="tiny muted" style="margin:0">백업 파일을 고르면 지금 내용을 확인 후 바꿉니다. 가져오기 직전 상태는 기기에 한 번 더 보관해요.</p>
         <div class="row">
-          <input type="file" id="importFile" accept=".json,application/json" hidden />
-          <button class="btn ghost sm" id="btnImportJson" type="button">📂 JSON 백업 가져오기</button>
+          <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" hidden />
+          <button class="btn ghost sm" id="btnImportJson" type="button">📂 백업 가져오기 (.json · .txt)</button>
           <button class="btn ghost sm" id="btnUndoImport" type="button" hidden>↩︎ 가져오기 되돌리기 <span id="undoTime"></span></button>
         </div>
       </div>

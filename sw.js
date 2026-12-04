@@ -1,6 +1,6 @@
 /* 시험 정리 노트 — 서비스 워커 (버전별 캐시 + 자동 갱신)
    version.json 은 항상 네트워크에서 새로 받고, 앱 껍데기는 캐시 우선. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE = 'exam-prep-widget-v' + VERSION;
 const ASSETS = [
   './',

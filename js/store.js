@@ -359,9 +359,10 @@ window.EPW = window.EPW || {};
   function importPayload(text) {
     let data;
     try {
-      data = JSON.parse(text);
+      // .txt 로 바뀐 백업은 전송·저장 과정에서 BOM 이 붙을 수 있어 먼저 떼어낸다
+      data = JSON.parse(String(text || '').replace(/^\uFEFF/, ''));
     } catch (e) {
-      return { ok: false, error: 'JSON 파일을 읽을 수 없어요. 파일이 깨졌거나 다른 형식입니다.' };
+      return { ok: false, error: '백업 파일(.json·.txt)을 읽을 수 없어요. 파일이 깨졌거나 다른 형식입니다.' };
     }
     const raw = data && data.state ? data.state : data;
     if (!raw || !Array.isArray(raw.subjects)) {

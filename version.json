@@ -1,6 +1,6 @@
 {
   "app": "exam-prep-widget",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "released": "2026-12-04",
-  "notes": "첫 로컬 완성본: PDF/텍스트 자료 → 카드·빈칸, A4 PDF, 내 기기 동기화(시뮬레이션), PWA."
+  "notes": "백업 복원이 .txt 파일도 받습니다(안드로이드 앱 다운로드 제한 대응). .json 백업은 그대로 지원."
 }
